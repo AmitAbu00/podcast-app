@@ -10,14 +10,16 @@ export type Load = { status: "loading" } | { status: "error" } | { status: "read
 const topicIds = new Set(TOPICS.map((t) => t.id));
 // One download per visit: going back and forth between screens doesn't load the file again.
 let cached: Promise<Episode[]> | null = null;
+// Once loaded, screens open straight on the episode instead of flashing Finding.
+let loaded: Episode[] | null = null;
 
 export function useEpisodes(): Load & { retry: () => void } {
-  const [load, setLoad] = useState<Load>({ status: "loading" });
+  const [load, setLoad] = useState<Load>(() => (loaded ? { status: "ready", episodes: loaded } : { status: "loading" }));
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
-    cached ??= fetchEpisodes(topicIds);
+    cached ??= fetchEpisodes(topicIds).then((episodes) => (loaded = episodes));
     cached.then(
       (episodes) => live && setLoad({ status: "ready", episodes }),
       () => {
