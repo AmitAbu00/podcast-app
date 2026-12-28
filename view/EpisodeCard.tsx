@@ -1,0 +1,65 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { useState } from "react";
+import type { Ranked } from "@/controller/rules";
+import { topicById } from "@/model/topics";
+import { PlayIcon } from "./icons";
+import { PlaySheet } from "./PlaySheet";
+import { Screen } from "./parts";
+import { t } from "./strings";
+
+type Props = { ep: Ranked; index: number; total: number; drive: number; pills: ReactNode; onAnother: () => void };
+
+// Screen 3 · Your episode (board Episode8)
+export function EpisodeCard({ ep, index, total, drive, pills, onAnother }: Props) {
+  const [sheet, setSheet] = useState(false);
+  const dir = ep.lang === "he" ? "rtl" : "ltr";
+  const topic = topicById.get(ep.topic_id)?.name.toUpperCase() ?? "";
+
+  return (
+    <Screen locked={sheet}>
+      {pills}
+      <div className="eyebrow">
+        <span>{t.episode.eyebrow}</span>
+        <span>{t.episode.pos(index + 1, total)}</span>
+      </div>
+
+      <article key={ep.id} className="episode">
+        <div className="minutes-card q-in">
+          <span className="n">{ep.minutes}</span>
+          <span className="u">{t.episode.minutes}</span>
+        </div>
+        <div className="tags">
+          <span>{topic}</span>
+          <span className="lang">{t.episode.lang[ep.lang]}</span>
+        </div>
+        <h1 className={ep.title.length > 60 ? "ep-title long q-in" : "ep-title q-in"} dir={dir}>
+          {ep.title}
+        </h1>
+        <span className="ep-show q-in2" dir={dir}>
+          {ep.show}
+        </span>
+        <div className="grow" />
+        <div className="fit">
+          <span>{t.episode.fit(ep.minutes, drive)}</span>
+          <div className="track" aria-hidden="true">
+            <div className="q-fill" style={{ transform: `scaleX(${Math.min(1, ep.minutes / drive)})` }} />
+          </div>
+        </div>
+      </article>
+
+      <div className="actions">
+        <button type="button" className="btn outline q-press" disabled={total < 2} onClick={onAnother}>
+          {t.episode.another}
+        </button>
+        <button type="button" className="btn green play q-press" onClick={() => setSheet(true)}>
+          <PlayIcon />
+          {t.episode.play}
+        </button>
+      </div>
+
+      <PlaySheet open={sheet} title={ep.title} show={ep.show} url={ep.url} onClose={() => setSheet(false)} />
+    </Screen>
+  );
+}
