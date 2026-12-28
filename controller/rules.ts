@@ -1,0 +1,56 @@
+import type { Episode, Topic } from "@/model/types";
+
+// The decisions on the project map (Dec 26).
+export const MIN_TOPICS = 3; // at least three topics to start
+export const MIN_DRIVE = 10;
+export const MAX_DRIVE = 95;
+export const DRIVE_STEP = 5;
+export const DEFAULT_DRIVE = 35;
+export const OVER_MINUTES = 3; // an episode may run up to 3 minutes past the drive
+
+// From half the drive to 3 minutes over it.
+export const shortest = (drive: number) => Math.ceil(drive / 2);
+export const longest = (drive: number) => drive + OVER_MINUTES;
+export const fitsDrive = (minutes: number, drive: number) => minutes >= drive / 2 && minutes <= longest(drive);
+
+// How much of the drive the episode fills, 0 to 100.
+export const fillOf = (minutes: number, drive: number) => Math.min(100, Math.round((minutes / drive) * 100));
+
+// Score and fill count the same.
+export const resultOf = (ep: Episode, drive: number) => (ep.score + fillOf(ep.minutes, drive)) / 2;
+
+export type Ranked = Episode & { fill: number; result: number };
+
+// Keep the episodes in the chosen topics that fit the drive, best first.
+// Ties: higher score, then the newer episode, then the lower id.
+export function pickEpisodes(episodes: readonly Episode[], topicIds: readonly number[], drive: number): Ranked[] {
+  const chosen = new Set(topicIds);
+  return episodes
+    .filter((ep) => chosen.has(ep.topic_id) && fitsDrive(ep.minutes, drive))
+    .map((ep) => ({ ...ep, fill: fillOf(ep.minutes, drive), result: resultOf(ep, drive) }))
+    .sort(
+      (a, b) =>
+        b.result - a.result || b.score - a.score || b.published.localeCompare(a.published) || a.id - b.id,
+    );
+}
+
+export type Suggestion = { topic: Topic; count: number };
+
+// Nothing fits: the other topics that do have an episode of this length, most episodes first, at most three.
+export function suggestTopics(
+  episodes: readonly Episode[],
+  topics: readonly Topic[],
+  topicIds: readonly number[],
+  drive: number,
+  max = 3,
+): Suggestion[] {
+  const chosen = new Set(topicIds);
+  return topics
+    .filter((t) => !chosen.has(t.id))
+    .map((topic) => ({ topic, count: episodes.filter((ep) => ep.topic_id === topic.id && fitsDrive(ep.minutes, drive)).length }))
+    .filter((s) => s.count > 0)
+    .sort((a, b) => b.count - a.count || a.topic.id - b.topic.id)
+    .slice(0, max);
+}
+
+export const clampDrive = (m: number) => Math.max(MIN_DRIVE, Math.min(MAX_DRIVE, m));
