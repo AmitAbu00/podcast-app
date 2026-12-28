@@ -1,0 +1,13 @@
+CLAUDE.md
+docs/
+node_modules/
+.next/
+out/
+.vercel
+.env*
+.DS_Store
+test-results/
+playwright-report/
+__pycache__/
+*.tsbuildinfo
+next-env.d.ts

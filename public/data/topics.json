@@ -1,0 +1,47 @@
+[
+ {
+  "id": 1,
+  "slug": "finance",
+  "name": "Finance"
+ },
+ {
+  "id": 2,
+  "slug": "ai",
+  "name": "AI & tech"
+ },
+ {
+  "id": 3,
+  "slug": "comedy",
+  "name": "Comedy"
+ },
+ {
+  "id": 4,
+  "slug": "crime",
+  "name": "True crime"
+ },
+ {
+  "id": 5,
+  "slug": "wellness",
+  "name": "Wellness"
+ },
+ {
+  "id": 6,
+  "slug": "growth",
+  "name": "Growth"
+ },
+ {
+  "id": 7,
+  "slug": "science",
+  "name": "Science"
+ },
+ {
+  "id": 8,
+  "slug": "history",
+  "name": "History"
+ },
+ {
+  "id": 9,
+  "slug": "sports",
+  "name": "Sports"
+ }
+]
