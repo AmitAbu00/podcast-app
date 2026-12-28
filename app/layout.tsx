@@ -3,7 +3,8 @@ import { Bricolage_Grotesque, Heebo } from "next/font/google";
 import { t } from "@/view/strings";
 import "@/view/screens.css";
 
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], weight: ["400", "600", "800"], variable: "--font-bricolage" });
+// Variable weight plus the optical-size axis: the boards' big words are drawn at the narrow display cut.
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz"], variable: "--font-bricolage" });
 // Hebrew titles and shows fall back to Heebo, as on the boards.
 const heebo = Heebo({ subsets: ["hebrew"], weight: ["700", "900"], variable: "--font-heebo" });
 
