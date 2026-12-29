@@ -7,7 +7,7 @@ Goal: version 1 of the app on the project map, ready to tag `v1` (map t36) befor
 - Next.js (App Router), React, TypeScript, built as a static site (`output: "export"`), so Vercel serves plain files.
 - Data: `public/data/topics.json` and `public/data/episodes.json`, written by `notebook/podcast_data.ipynb`. The app fetches them at runtime, which is what makes the Finding and Didn't load states real. No database, no login, no keys.
 - Choices (topics and minutes) in the phone's local storage.
-- Checks: `npm run check` = typecheck + lint + unit tests (Vitest). `npm run build && npm run e2e` = Playwright on a 390 × 844 phone, against the built site. `npm start` serves `out/` locally.
+- Checks: `npm run check` = typecheck + lint + unit tests (Vitest). `npm run build && npm run e2e` = Playwright on a 390 × 844 phone, against the built site. `npm start` serves `out/` locally. `BASE_URL=<url>` points the same tests at a deployed site.
 
 ## Layout (the MVC split the document describes)
 
@@ -31,7 +31,12 @@ Goal: version 1 of the app on the project map, ready to tag `v1` (map t36) befor
 
 Out of version 1 (canvas v8 "later" / "out"): Would you play this?, two saved drives, drive detection, streaks, sponsored episodes.
 
+## Live
+
+- Site: https://podcast-app-ashen.vercel.app (Vercel project `podcast-app`). Repo: https://github.com/AmitAbu00/podcast-app (public).
+- Notebook in Colab: https://colab.research.google.com/github/AmitAbu00/podcast-app/blob/main/notebook/podcast_data.ipynb. `RAW_CSV_URL` points at the committed raw CSV.
+- `BASE_URL=https://podcast-app-ashen.vercel.app npx playwright test` runs the phone tests against the live site (54 passed, 2026-12-29).
+
 ## Waiting on Amit
 
-- GitHub repo (public or private) and the Vercel project. Nothing is created until he says.
-- Once the repo exists: put the raw CSV's raw-file address in the notebook's `RAW_CSV_URL`, so graders get the same data every run.
+- Install the Vercel GitHub app on the repo (https://github.com/apps/vercel), then `npx vercel git connect`, so every push deploys. Until then: `npx vercel deploy --prod`.
