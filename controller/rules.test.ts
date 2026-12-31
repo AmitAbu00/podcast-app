@@ -69,6 +69,13 @@ describe("the rule on the project map", () => {
     expect(pickEpisodes([second, first], [FIN], 35).map((r) => r.id)).toEqual([first.id, second.id]);
   });
 
+  it("change 3: keeps only the chosen language, or both", () => {
+    const en = ep(30, 50, FIN, { lang: "en" }), he = ep(30, 60, FIN, { lang: "he" });
+    expect(pickEpisodes([en, he], [FIN], 35, "he").map((r) => r.id)).toEqual([he.id]);
+    expect(pickEpisodes([en, he], [FIN], 35, "en").map((r) => r.id)).toEqual([en.id]);
+    expect(pickEpisodes([en, he], [FIN], 35, "both").map((r) => r.id)).toEqual([he.id, en.id]);
+  });
+
   it("returns nothing when no episode fits", () => {
     expect(pickEpisodes([ep(60, 90)], [FIN], 10)).toEqual([]);
   });
@@ -86,5 +93,11 @@ describe("nothing fits: suggestions", () => {
     const s = suggestTopics(rows, topics, [SCIENCE, COMEDY], 10);
     expect(s.map((x) => x.topic.slug)).toEqual(["sports"]);
     expect(suggestTopics(rows, topics, [FIN], 95)).toEqual([]);
+  });
+
+  it("counts only episodes in the chosen language", () => {
+    const mixed = [ep(8, 50, SCIENCE, { lang: "he" }), ep(9, 50, SCIENCE), ep(12, 50, COMEDY)];
+    const s = suggestTopics(mixed, topics, [FIN], 10, "he");
+    expect(s.map((x) => [x.topic.slug, x.count])).toEqual([["science", 1]]);
   });
 });

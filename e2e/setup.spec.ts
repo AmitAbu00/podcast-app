@@ -31,7 +31,7 @@ test("topics: the button counts down to three, then continues", async ({ page })
   await expect(cta).toHaveText("Continue");
   await cta.click();
   await expect(page).toHaveURL(/\/drive$/);
-  expect(await readChoices(page)).toEqual({ topics: [1, 7, 8], minutes: null });
+  expect(await readChoices(page)).toEqual({ topics: [1, 7, 8], minutes: null, lang: "both" });
 });
 
 test("drive: steps by 5 between 10 and 95, and the line follows", async ({ page }) => {

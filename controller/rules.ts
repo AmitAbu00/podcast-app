@@ -1,4 +1,4 @@
-import type { Episode, Topic } from "@/model/types";
+import type { Episode, Lang, Topic } from "@/model/types";
 
 // The decisions on the project map (Dec 26).
 export const MIN_TOPICS = 3; // at least three topics to start
@@ -20,6 +20,10 @@ export const fitsDrive = (minutes: number, drive: number) => minutes >= drive / 
 export const fillOf = (minutes: number, drive: number) =>
   minutes <= drive ? Math.round((minutes / drive) * 100) : Math.max(0, 100 - (minutes - drive) * OVER_PENALTY);
 
+// Change 3: the language the user wants to hear.
+export type LangChoice = Lang | "both";
+export const speaks = (ep: Episode, lang: LangChoice) => lang === "both" || ep.lang === lang;
+
 // Score and fill count the same.
 export const resultOf = (ep: Episode, drive: number) => (ep.score + fillOf(ep.minutes, drive)) / 2;
 
@@ -27,10 +31,15 @@ export type Ranked = Episode & { fill: number; result: number };
 
 // Keep the episodes in the chosen topics that fit the drive, best first.
 // Ties: higher score, then the newer episode, then the lower id.
-export function pickEpisodes(episodes: readonly Episode[], topicIds: readonly number[], drive: number): Ranked[] {
+export function pickEpisodes(
+  episodes: readonly Episode[],
+  topicIds: readonly number[],
+  drive: number,
+  lang: LangChoice = "both",
+): Ranked[] {
   const chosen = new Set(topicIds);
   return episodes
-    .filter((ep) => chosen.has(ep.topic_id) && fitsDrive(ep.minutes, drive))
+    .filter((ep) => chosen.has(ep.topic_id) && speaks(ep, lang) && fitsDrive(ep.minutes, drive))
     .map((ep) => ({ ...ep, fill: fillOf(ep.minutes, drive), result: resultOf(ep, drive) }))
     .sort(
       (a, b) =>
@@ -46,12 +55,13 @@ export function suggestTopics(
   topics: readonly Topic[],
   topicIds: readonly number[],
   drive: number,
+  lang: LangChoice = "both",
   max = 3,
 ): Suggestion[] {
   const chosen = new Set(topicIds);
   return topics
     .filter((t) => !chosen.has(t.id))
-    .map((topic) => ({ topic, count: episodes.filter((ep) => ep.topic_id === topic.id && fitsDrive(ep.minutes, drive)).length }))
+    .map((topic) => ({ topic, count: episodes.filter((ep) => ep.topic_id === topic.id && speaks(ep, lang) && fitsDrive(ep.minutes, drive)).length }))
     .filter((s) => s.count > 0)
     .sort((a, b) => b.count - a.count || a.topic.id - b.topic.id)
     .slice(0, max);

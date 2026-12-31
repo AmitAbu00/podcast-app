@@ -24,11 +24,12 @@ export function EpisodeScreen() {
 
   const drive = saved?.minutes ?? 0;
   const topics = saved?.topics ?? [];
+  const lang = saved?.lang ?? "both";
   const episodes = load.status === "ready" ? load.episodes : null;
   const topicKey = topics.join(",");
   const ranked = useMemo(
-    () => (episodes ? pickEpisodes(episodes, topicKey ? topicKey.split(",").map(Number) : [], drive) : []),
-    [episodes, topicKey, drive],
+    () => (episodes ? pickEpisodes(episodes, topicKey ? topicKey.split(",").map(Number) : [], drive, lang) : []),
+    [episodes, topicKey, drive, lang],
   );
 
   if (!saved || go) return <Screen />;
@@ -39,11 +40,12 @@ export function EpisodeScreen() {
   if (load.status === "error") return <LoadError pills={pills} onRetry={load.retry} />;
 
   if (ranked.length === 0) {
-    const offers = suggestTopics(load.episodes, TOPICS, topics, drive);
+    const offers = suggestTopics(load.episodes, TOPICS, topics, drive, lang);
     return (
       <NothingFits
-        key={`${topicKey}|${drive}`}
+        key={`${topicKey}|${drive}|${lang}`}
         drive={drive}
+        lang={lang}
         chosen={topics.length}
         offers={offers}
         pills={pills}
@@ -53,7 +55,7 @@ export function EpisodeScreen() {
   }
 
   // A new ranking (other topics or minutes) starts again at its best episode.
-  return <Ranked key={`${topicKey}|${drive}`} ranked={ranked} drive={drive} pills={pills} />;
+  return <Ranked key={`${topicKey}|${drive}|${lang}`} ranked={ranked} drive={drive} pills={pills} />;
 }
 
 function Ranked({ ranked, drive, pills }: { ranked: ReturnType<typeof pickEpisodes>; drive: number; pills: React.ReactNode }) {

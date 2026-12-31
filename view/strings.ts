@@ -28,6 +28,12 @@ export const t = {
     more: "5 minutes more",
     mirror: (lo: number, hi: number) => `We'll look for episodes of ${lo} to ${hi} minutes, so they end around when you park.`,
     back: "Back to topics",
+    lang: "Language",
+    langs: [
+      ["both", "Both"],
+      ["en", "English"],
+      ["he", "Hebrew"],
+    ] as const,
     find: "Find my episode",
   },
 
@@ -74,9 +80,11 @@ export const t = {
 
   nothing: {
     title: (m: number) => `Nothing fits ${m} minutes.`,
-    body: (n: number, lo: number, hi: number) =>
-      `Your ${n} topics have no episode of ${lo} to ${hi} minutes. These ones do. Tap one to add it.`,
-    bodyNone: (lo: number, hi: number) => `No topic has an episode of ${lo} to ${hi} minutes. Try a different drive time.`,
+    body: (n: number, lo: number, hi: number, lang = "") =>
+      `Your ${n} topics have no ${lang}episode of ${lo} to ${hi} minutes. These ones do. Tap one to add it.`,
+    bodyNone: (lo: number, hi: number, lang = "") =>
+      `No topic has ${lang ? `a ${lang}` : "an "}episode of ${lo} to ${hi} minutes. Try a different drive time${lang ? " or language" : ""}.`,
+    langWord: { both: "", en: "English ", he: "Hebrew " } as const,
     group: "Topics that have an episode",
     count: (n: number) => `${n} ${n === 1 ? "episode" : "episodes"}`,
     changeTime: "Change time",

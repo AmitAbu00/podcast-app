@@ -3,14 +3,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { longest, shortest, type Suggestion } from "@/controller/rules";
+import { type LangChoice, longest, shortest, type Suggestion } from "@/controller/rules";
 import { Marked, Screen } from "./parts";
 import { t } from "./strings";
 
-type Props = { drive: number; chosen: number; offers: Suggestion[]; pills: ReactNode; onAdd: (ids: number[]) => void };
+type Props = { drive: number; lang: LangChoice; chosen: number; offers: Suggestion[]; pills: ReactNode; onAdd: (ids: number[]) => void };
 
 // Nothing fits (board NoMatch8): say why, and offer topics that do have an episode of this length.
-export function NothingFits({ drive, chosen, offers, pills, onAdd }: Props) {
+export function NothingFits({ drive, lang, chosen, offers, pills, onAdd }: Props) {
   // As on the board, the topic with the most episodes comes highlighted.
   const [on, setOn] = useState<number[]>(offers[0] ? [offers[0].topic.id] : []);
   const lo = shortest(drive), hi = longest(drive);
@@ -19,7 +19,7 @@ export function NothingFits({ drive, chosen, offers, pills, onAdd }: Props) {
     <Screen>
       {pills}
       <h1 className="title-56 q-in">{t.nothing.title(drive)}</h1>
-      <p className="body-17">{offers.length ? t.nothing.body(chosen, lo, hi) : t.nothing.bodyNone(lo, hi)}</p>
+      <p className="body-17">{offers.length ? t.nothing.body(chosen, lo, hi, t.nothing.langWord[lang]) : t.nothing.bodyNone(lo, hi, t.nothing.langWord[lang])}</p>
 
       {offers.length > 0 && (
         <div role="group" aria-label={t.nothing.group} className="offer-list">

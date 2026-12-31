@@ -2,27 +2,30 @@
 
 import { useSyncExternalStore } from "react";
 import { TOPICS } from "@/model/topics";
-import { DEFAULT_DRIVE, DRIVE_STEP, MAX_DRIVE, MIN_DRIVE } from "./rules";
+import { DEFAULT_DRIVE, DRIVE_STEP, type LangChoice, MAX_DRIVE, MIN_DRIVE } from "./rules";
 
 // What the user chose, kept on this phone (local storage). No account, nothing sent anywhere.
-export type Choices = { topics: number[]; minutes: number | null };
+// lang (change 3): "both" until the user picks a language. Choices saved before it existed read as "both".
+export type Choices = { topics: number[]; minutes: number | null; lang: LangChoice };
 
 const KEY = "drive-podcast:choices:v1";
 const known = new Set(TOPICS.map((t) => t.id));
-const EMPTY: Choices = { topics: [], minutes: null };
+const EMPTY: Choices = { topics: [], minutes: null, lang: "both" };
+const LANGS: readonly LangChoice[] = ["both", "en", "he"];
 
 // Read what was saved, and drop anything that no longer makes sense (an old topic, an odd minute count).
 export function parseChoices(raw: string | null): Choices {
   if (!raw) return EMPTY;
   try {
-    const data = JSON.parse(raw) as { topics?: unknown; minutes?: unknown };
+    const data = JSON.parse(raw) as { topics?: unknown; minutes?: unknown; lang?: unknown };
     const topics = Array.isArray(data.topics)
       ? [...new Set(data.topics.filter((t): t is number => typeof t === "number" && known.has(t)))]
       : [];
     const m = data.minutes;
     const minutes =
       typeof m === "number" && Number.isInteger(m) && m >= MIN_DRIVE && m <= MAX_DRIVE && m % DRIVE_STEP === 0 ? m : null;
-    return { topics, minutes };
+    const lang = LANGS.includes(data.lang as LangChoice) ? (data.lang as LangChoice) : "both";
+    return { topics, minutes, lang };
   } catch {
     return EMPTY;
   }
@@ -66,15 +69,17 @@ export function useChoices(): Choices | null {
 export const choices = {
   get: read,
   toggleTopic(id: number) {
-    const { topics, minutes } = read();
-    write({ topics: topics.includes(id) ? topics.filter((t) => t !== id) : [...topics, id], minutes });
+    const { topics } = read();
+    write({ ...read(), topics: topics.includes(id) ? topics.filter((t) => t !== id) : [...topics, id] });
   },
   addTopics(ids: number[]) {
-    const { topics, minutes } = read();
-    write({ topics: [...new Set([...topics, ...ids])], minutes });
+    write({ ...read(), topics: [...new Set([...read().topics, ...ids])] });
   },
   setMinutes(minutes: number) {
     write({ ...read(), minutes });
+  },
+  setLang(lang: LangChoice) {
+    write({ ...read(), lang });
   },
   drive: () => read().minutes ?? DEFAULT_DRIVE,
 };

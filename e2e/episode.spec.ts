@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { real, saved, serveEpisodes } from "./helpers";
+import { readChoices, real, saved, serveEpisodes } from "./helpers";
 
 const ep = (id: number, topic_id: number, minutes: number, title = `Episode ${id}`, lang = "en") => ({
   id, topic_id, title, show: `Show ${id}`, minutes, published: "2026-12-01", score: 50,
@@ -224,4 +224,26 @@ test("change 2: an episode that ends in time beats one that runs past the drive"
   await saved(page, { topics: [1, 2, 3], minutes: 35 });
   await page.goto("/episode");
   await expect(page.getByRole("heading", { name: "Ends in time" })).toBeVisible();
+});
+
+test("change 3: the language choice is saved and filters the episodes", async ({ page }) => {
+  await serveEpisodes(page, [{ ...ep(1, 1, 30, "English one"), score: 90 }, ep(2, 1, 30, "פרק בעברית", "he")]);
+  await saved(page, { topics: [1, 2, 3], minutes: 35 });
+  await page.goto("/drive");
+  const lang = page.getByRole("group", { name: "Language" });
+  await expect(lang.getByRole("button", { name: "Both" })).toHaveAttribute("aria-pressed", "true");
+  await lang.getByRole("button", { name: "Hebrew" }).click();
+  await expect(lang.getByRole("button", { name: "Hebrew" })).toHaveAttribute("aria-pressed", "true");
+  expect((await readChoices(page)).lang).toBe("he");
+  await page.getByRole("button", { name: "Find my episode" }).click();
+  await expect(page.getByRole("heading", { name: "פרק בעברית" })).toBeVisible();
+  await expect(page.getByText("1 OF 1")).toBeVisible();
+});
+
+test("change 3: nothing in the chosen language says so", async ({ page }) => {
+  await serveEpisodes(page, [ep(1, 1, 30), ep(2, 7, 30, "מדע", "he")]);
+  await saved(page, { topics: [1, 2, 3], minutes: 35, lang: "he" });
+  await page.goto("/episode");
+  await expect(page.getByText("Your 3 topics have no Hebrew episode of 18 to 38 minutes.")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Topics that have an episode" }).getByRole("button")).toHaveCount(1);
 });

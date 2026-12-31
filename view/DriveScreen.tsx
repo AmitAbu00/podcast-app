@@ -65,6 +65,25 @@ export function DriveScreen() {
       </div>
 
       <div className="grow" />
+      {/* Change 3: which language to hear. A sliding pill, like the canvas's segmented controls. */}
+      <div role="group" aria-label={t.drive.lang} className="seg">
+        <span
+          className="seg-pill"
+          aria-hidden="true"
+          style={{ transform: `translateX(${t.drive.langs.findIndex(([v]) => v === saved.lang) * 100}%)` }}
+        />
+        {t.drive.langs.map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={saved.lang === value}
+            className={saved.lang === value ? "on" : ""}
+            onClick={() => choices.setLang(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <div className="stepper">
         <button type="button" className="round outline q-press" aria-label={t.drive.less} disabled={m <= MIN_DRIVE} onClick={step(-DRIVE_STEP)}>
           <Minus />

@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 export const KEY = "drive-podcast:choices:v1";
-export type Choices = { topics: number[]; minutes: number | null };
+export type Choices = { topics: number[]; minutes: number | null; lang?: "both" | "en" | "he" };
 export const real = JSON.parse(readFileSync("public/data/episodes.json", "utf8")) as {
   as_of: string;
   episodes: { id: number; topic_id: number; title: string; show: string; minutes: number; lang: string; url: string }[];
