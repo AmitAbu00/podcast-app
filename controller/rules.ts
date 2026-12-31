@@ -7,6 +7,7 @@ export const MAX_DRIVE = 95;
 export const DRIVE_STEP = 5;
 export const DEFAULT_DRIVE = 35;
 export const OVER_MINUTES = 3; // an episode may run up to 3 minutes past the drive
+export const OVER_PENALTY = 10; // change 2: each minute past the drive costs 10 points of fill
 
 // From half the drive to 3 minutes over it.
 export const shortest = (drive: number) => Math.ceil(drive / 2);
@@ -14,7 +15,10 @@ export const longest = (drive: number) => drive + OVER_MINUTES;
 export const fitsDrive = (minutes: number, drive: number) => minutes >= drive / 2 && minutes <= longest(drive);
 
 // How much of the drive the episode fills, 0 to 100.
-export const fillOf = (minutes: number, drive: number) => Math.min(100, Math.round((minutes / drive) * 100));
+// Change 2: in version 1 an episode that ran past the drive got a full 100, the same as one that ends right
+// as you park. Now each minute past the drive takes 10 points off, so an episode that ends in time wins.
+export const fillOf = (minutes: number, drive: number) =>
+  minutes <= drive ? Math.round((minutes / drive) * 100) : Math.max(0, 100 - (minutes - drive) * OVER_PENALTY);
 
 // Score and fill count the same.
 export const resultOf = (ep: Episode, drive: number) => (ep.score + fillOf(ep.minutes, drive)) / 2;

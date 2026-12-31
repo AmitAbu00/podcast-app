@@ -31,7 +31,8 @@ describe("the rule on the project map", () => {
     const rows = [ep(33, 82, FIN), ep(36, 74, COMEDY), ep(28, 80, FIN), ep(24, 85, HISTORY), ep(19, 81, COMEDY), ep(52, 88, FIN)];
     const ranked = pickEpisodes(rows, [FIN, COMEDY, HISTORY], 35);
     expect(ranked.map((r) => r.minutes)).toEqual([33, 36, 28, 24, 19]);
-    expect(ranked.map((r) => r.result)).toEqual([88, 87, 80, 77, 67.5]);
+    // The 36-minute one runs a minute past the drive: fill 90, not 100 (change 2), so 82 and not 87.
+    expect(ranked.map((r) => r.result)).toEqual([88, 82, 80, 77, 67.5]);
   });
 
   it("keeps half the drive up to 3 minutes over", () => {
@@ -40,10 +41,17 @@ describe("the rule on the project map", () => {
     expect([shortest(10), longest(10)]).toEqual([5, 13]);
   });
 
-  it("caps the fill at 100 and averages it with the score", () => {
-    expect(fillOf(36, 35)).toBe(100);
+  it("averages the fill with the score", () => {
     expect(fillOf(33, 35)).toBe(94);
+    expect(fillOf(35, 35)).toBe(100);
     expect(resultOf(ep(33, 82), 35)).toBe(88);
+  });
+
+  it("change 2: each minute past the drive costs 10 points of fill", () => {
+    expect([36, 37, 38].map((m) => fillOf(m, 35))).toEqual([90, 80, 70]);
+    // Same score: the one that ends in time now beats the one that runs 3 minutes over.
+    const over = ep(38, 80), inTime = ep(34, 80);
+    expect(pickEpisodes([over, inTime], [FIN], 35).map((r) => r.id)).toEqual([inTime.id, over.id]);
   });
 
   it("drops episodes outside the chosen topics", () => {

@@ -217,3 +217,11 @@ test("change 1: a picture that fails to load turns into the placeholder", async 
   await page.goto("/episode");
   await expect(page.getByRole("img", { name: "Cover of Short Wave" })).toHaveText("SW");
 });
+
+test("change 2: an episode that ends in time beats one that runs past the drive", async ({ page }) => {
+  // Same score. In version 1 both had a full fill and the longer one came first by id order of the file.
+  await serveEpisodes(page, [{ ...ep(1, 1, 38, "Runs over"), score: 80 }, { ...ep(2, 1, 34, "Ends in time"), score: 80 }]);
+  await saved(page, { topics: [1, 2, 3], minutes: 35 });
+  await page.goto("/episode");
+  await expect(page.getByRole("heading", { name: "Ends in time" })).toBeVisible();
+});
