@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { played as playedStore } from "@/controller/played";
 import type { Ranked } from "@/controller/rules";
 import { topicById } from "@/model/topics";
@@ -35,11 +35,25 @@ function Cover({ src, show }: { src: string; show: string }) {
   return <img className="cover" src={src} alt={t.episode.art(show)} width={600} height={600} onError={() => setBroken(true)} />;
 }
 
+// Change 5: the time now, refreshed every 15 seconds, for "Start now and it ends at 08:47".
+function useNow() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 15_000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
+
+const clock = (d: Date) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
 // Screen 3 · Your episode (board Episode8)
 export function EpisodeCard({ ep, index, total, drive, played, pills, onAnother }: Props) {
   const [sheet, setSheet] = useState(false);
+  const now = useNow();
   const dir = ep.lang === "he" ? "rtl" : "ltr";
   const topic = topicById.get(ep.topic_id)?.name.toUpperCase() ?? "";
+  const ends = clock(new Date(now.getTime() + ep.minutes * 60_000));
 
   return (
     <Screen locked={sheet}>
@@ -74,6 +88,7 @@ export function EpisodeCard({ ep, index, total, drive, played, pills, onAnother 
           <div className="track" aria-hidden="true">
             <div className="q-fill" style={{ transform: `scaleX(${Math.min(1, ep.minutes / drive)})` }} />
           </div>
+          <span className="ends">{t.episode.endsAt(ends)}</span>
         </div>
       </article>
 

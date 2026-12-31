@@ -59,6 +59,7 @@ export const t = {
     play: "Play",
     played: "PLAYED",
     art: (show: string) => `Cover of ${show}`,
+    endsAt: (time: string) => `Start now and it ends at ${time}`,
   },
 
   sheet: {

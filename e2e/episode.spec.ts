@@ -264,3 +264,11 @@ test("change 4: an episode opened in Apple Podcasts moves to the end next time",
   await expect(page.getByRole("heading", { name: "Best" })).toBeVisible();
   await expect(page.getByText("PLAYED", { exact: true })).toBeVisible();
 });
+
+test("change 5: the card says when the episode ends if you start now", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-01-05T08:00:00"));
+  await serveEpisodes(page, [ep(1, 1, 33)]);
+  await saved(page, { topics: [1, 2, 3], minutes: 35 });
+  await page.goto("/episode");
+  await expect(page.getByText(/^Start now and it ends at 0?8:33/)).toBeVisible();
+});
