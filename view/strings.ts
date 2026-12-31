@@ -51,6 +51,7 @@ export const t = {
     },
     another: "Another",
     play: "Play",
+    art: (show: string) => `Cover of ${show}`,
   },
 
   sheet: {

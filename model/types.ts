@@ -18,4 +18,5 @@ export type Episode = {
   score: number; // 0 to 100, computed in the notebook
   url: string; // the episode's Apple Podcasts page
   lang: Lang;
+  artwork: string; // the cover picture's address, or "" when there is none (the app draws a placeholder)
 };

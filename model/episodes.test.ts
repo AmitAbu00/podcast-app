@@ -7,6 +7,7 @@ const ids = new Set(TOPICS.map((t) => t.id));
 const good = {
   id: 1, topic_id: 1, title: "Title", show: "Show", minutes: 30, published: "2026-12-01",
   score: 70, url: "https://podcasts.apple.com/il/podcast/id1?i=2", lang: "he",
+  artwork: "https://is1-ssl.mzstatic.com/image/x.jpg",
 };
 
 describe("checking the episodes file", () => {
@@ -25,6 +26,11 @@ describe("checking the episodes file", () => {
     ["unknown language", { lang: "fr" }],
   ])("rejects a row with %s", (_, change) => {
     expect(checkEpisode({ ...good, ...change }, ids)).toBeNull();
+  });
+
+  it("keeps a row without a usable picture, with no picture", () => {
+    expect(checkEpisode({ ...good, artwork: undefined }, ids)).toEqual({ ...good, artwork: "" });
+    expect(checkEpisode({ ...good, artwork: "http://x/y.jpg" }, ids)).toEqual({ ...good, artwork: "" });
   });
 
   it("skips bad rows and keeps the rest", () => {

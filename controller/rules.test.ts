@@ -13,6 +13,7 @@ const ep = (minutes: number, score: number, topic_id = 1, extra: Partial<Episode
   score,
   url: "https://podcasts.apple.com/il/podcast/id1?i=1",
   lang: "en",
+  artwork: "",
   ...extra,
 });
 

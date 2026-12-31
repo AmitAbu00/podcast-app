@@ -11,6 +11,29 @@ import { t } from "./strings";
 
 type Props = { ep: Ranked; index: number; total: number; drive: number; pills: ReactNode; onAnother: () => void };
 
+// The show's initials, for the placeholder when an episode has no picture: "Planet Money" -> "PM".
+export const initials = (show: string) =>
+  show
+    .split(/\s+/)
+    .filter((w) => /^[\p{L}\p{N}]/u.test(w))
+    .slice(0, 2)
+    .map((w) => [...w][0]!.toUpperCase())
+    .join("");
+
+// Change 1: the episode's cover picture, or a placeholder with the show's initials if there is none or it fails to load.
+function Cover({ src, show }: { src: string; show: string }) {
+  const [broken, setBroken] = useState(false);
+  if (!src || broken) {
+    return (
+      <div className="cover cover-ph" role="img" aria-label={t.episode.art(show)}>
+        <span>{initials(show)}</span>
+      </div>
+    );
+  }
+  // eslint-disable-next-line @next/next/no-img-element -- a static export: next/image would need an image server
+  return <img className="cover" src={src} alt={t.episode.art(show)} width={600} height={600} onError={() => setBroken(true)} />;
+}
+
 // Screen 3 · Your episode (board Episode8)
 export function EpisodeCard({ ep, index, total, drive, pills, onAnother }: Props) {
   const [sheet, setSheet] = useState(false);
@@ -27,8 +50,11 @@ export function EpisodeCard({ ep, index, total, drive, pills, onAnother }: Props
 
       <article key={ep.id} className="episode">
         <div className="minutes-card q-in">
-          <span className="n">{ep.minutes}</span>
-          <span className="u">{t.episode.minutes}</span>
+          <Cover key={ep.id} src={ep.artwork} show={ep.show} />
+          <div className="mins">
+            <span className="n">{ep.minutes}</span>
+            <span className="u">{t.episode.minutes}</span>
+          </div>
         </div>
         <div className="tags">
           <span>{topic}</span>

@@ -18,6 +18,8 @@ export function checkEpisode(row: unknown, topicIds: ReadonlySet<number>): Episo
   if (!isWhole(r.score, 0, 100)) return null;
   if (typeof r.url !== "string" || !r.url.startsWith("https://")) return null;
   if (r.lang !== "en" && r.lang !== "he") return null;
+  // A missing or odd picture doesn't drop the episode: it gets the placeholder.
+  const artwork = typeof r.artwork === "string" && r.artwork.startsWith("https://") ? r.artwork : "";
   const published = typeof r.published === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.published) ? r.published : "";
   return {
     id: r.id,
@@ -29,6 +31,7 @@ export function checkEpisode(row: unknown, topicIds: ReadonlySet<number>): Episo
     score: r.score,
     url: r.url,
     lang: r.lang as Lang,
+    artwork,
   };
 }
 

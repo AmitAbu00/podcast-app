@@ -3,7 +3,7 @@ import { real, saved, serveEpisodes } from "./helpers";
 
 const ep = (id: number, topic_id: number, minutes: number, title = `Episode ${id}`, lang = "en") => ({
   id, topic_id, title, show: `Show ${id}`, minutes, published: "2026-12-01", score: 50,
-  url: `https://podcasts.apple.com/il/podcast/id1?i=${id}`, lang,
+  url: `https://podcasts.apple.com/il/podcast/id1?i=${id}`, lang, artwork: "",
 });
 
 test("the full path, from topics to the play sheet", async ({ page }) => {
@@ -195,4 +195,25 @@ test("bad rows are skipped, good ones still show", async ({ page }) => {
   await page.goto("/episode");
   await expect(page.getByRole("heading", { name: "Good one" })).toBeVisible();
   await expect(page.getByText("1 OF 1")).toBeVisible();
+});
+
+// Version 2 changes
+
+test("change 1: the episode's cover picture, or the show's initials when there is none", async ({ page }) => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="red"/></svg>';
+  await serveEpisodes(page, [{ ...ep(1, 1, 33), artwork: "https://example.com/cover.jpg", score: 90 }, { ...ep(2, 1, 30), show: "Planet Money" }]);
+  await page.route("https://example.com/cover.jpg", (r) => r.fulfill({ contentType: "image/svg+xml", body: svg }));
+  await saved(page, { topics: [1, 2, 3], minutes: 35 });
+  await page.goto("/episode");
+  await expect(page.getByRole("img", { name: "Cover of Show 1" })).toHaveAttribute("src", "https://example.com/cover.jpg");
+  await page.getByRole("button", { name: "Another" }).click();
+  await expect(page.getByRole("img", { name: "Cover of Planet Money" })).toHaveText("PM");
+});
+
+test("change 1: a picture that fails to load turns into the placeholder", async ({ page }) => {
+  await serveEpisodes(page, [{ ...ep(1, 1, 33), show: "Short Wave", artwork: "https://example.com/broken.jpg" }]);
+  await page.route("https://example.com/broken.jpg", (r) => r.fulfill({ status: 404, body: "" }));
+  await saved(page, { topics: [1, 2, 3], minutes: 35 });
+  await page.goto("/episode");
+  await expect(page.getByRole("img", { name: "Cover of Short Wave" })).toHaveText("SW");
 });
