@@ -35,7 +35,8 @@ Out of version 1 (canvas v8 "later" / "out"): Would you play this?, two saved dr
 
 - Site: https://podcast-app-ashen.vercel.app (Vercel project `podcast-app`). Repo: https://github.com/AmitAbu00/podcast-app (public).
 - Notebook in Colab: https://colab.research.google.com/github/AmitAbu00/podcast-app/blob/main/notebook/podcast_data.ipynb. `RAW_CSV_URL` points at the committed raw CSV.
-- `BASE_URL=https://podcast-app-ashen.vercel.app npx playwright test` runs the phone tests against the live site (54 passed, 2026-12-29).
+- `BASE_URL=https://podcast-app-ashen.vercel.app npx playwright test` runs the phone tests against the live site (54 passed, 2026-12-29; 68 passed with version 2, 2026-12-31).
+- Version 1 is tagged `v1` (commit 3403210). The five changes after it are one commit each, titled `change 1` to `change 5`; screenshots of v1 are in `screenshots/`, of v2 in `screenshots/v2/`.
 
 ## Waiting on Amit
 
