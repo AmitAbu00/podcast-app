@@ -4,10 +4,15 @@ import { useEffect, useRef } from "react";
 import { Chevron } from "./icons";
 import { spotifySearch, t } from "./strings";
 
-type Props = { open: boolean; title: string; show: string; url: string; onClose: () => void };
+type Props = { open: boolean; title: string; show: string; url: string; onClose: () => void; onPlayed: () => void };
 
 // Screen 4 · Play it in: the sheet over the episode (board Listen8).
-export function PlaySheet({ open, title, show, url, onClose }: Props) {
+export function PlaySheet({ open, title, show, url, onClose, onPlayed }: Props) {
+  // Opening the episode in either app counts as played (change 4).
+  const go = () => {
+    onPlayed();
+    onClose();
+  };
   const first = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
@@ -25,14 +30,14 @@ export function PlaySheet({ open, title, show, url, onClose }: Props) {
         <span className="handle" aria-hidden="true" />
         <h2>{t.sheet.title}</h2>
         <p>{t.sheet.line}</p>
-        <a ref={first} className="app-link q-press" href={url} target="_blank" rel="noopener noreferrer" onClick={onClose}>
+        <a ref={first} className="app-link q-press" href={url} target="_blank" rel="noopener noreferrer" onClick={go}>
           <span>
             <b>{t.sheet.apple}</b>
             <small>{t.sheet.appleLine}</small>
           </span>
           <Chevron />
         </a>
-        <a className="app-link q-press" href={spotifySearch(title, show)} target="_blank" rel="noopener noreferrer" onClick={onClose}>
+        <a className="app-link q-press" href={spotifySearch(title, show)} target="_blank" rel="noopener noreferrer" onClick={go}>
           <span>
             <b>{t.sheet.spotify}</b>
             <small>{t.sheet.spotifyLine}</small>

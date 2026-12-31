@@ -247,3 +247,20 @@ test("change 3: nothing in the chosen language says so", async ({ page }) => {
   await expect(page.getByText("Your 3 topics have no Hebrew episode of 18 to 38 minutes.")).toBeVisible();
   await expect(page.getByRole("group", { name: "Topics that have an episode" }).getByRole("button")).toHaveCount(1);
 });
+
+test("change 4: an episode opened in Apple Podcasts moves to the end next time", async ({ page, context }) => {
+  await context.route("https://podcasts.apple.com/**", (r) => r.fulfill({ body: "<title>Apple</title>", contentType: "text/html" }));
+  await serveEpisodes(page, [{ ...ep(1, 1, 33, "Best"), score: 90 }, { ...ep(2, 1, 30, "Second"), score: 80 }]);
+  await saved(page, { topics: [1, 2, 3], minutes: 35 });
+  await page.goto("/episode");
+  await expect(page.getByRole("heading", { name: "Best" })).toBeVisible();
+  await page.getByRole("button", { name: "Play" }).click();
+  await page.getByRole("dialog", { name: "Play it in" }).getByRole("link", { name: /Apple Podcasts/ }).click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("drive-podcast:played:v1"))).toBe("[1]");
+  await page.bringToFront();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Second" })).toBeVisible();
+  await page.getByRole("button", { name: "Another" }).click();
+  await expect(page.getByRole("heading", { name: "Best" })).toBeVisible();
+  await expect(page.getByText("PLAYED", { exact: true })).toBeVisible();
+});

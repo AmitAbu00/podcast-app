@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Episode } from "@/model/types";
-import { fillOf, fitsDrive, longest, pickEpisodes, resultOf, shortest, suggestTopics } from "./rules";
+import { fillOf, fitsDrive, longest, pickEpisodes, playedLast, resultOf, shortest, suggestTopics } from "./rules";
 
 let next = 1;
 const ep = (minutes: number, score: number, topic_id = 1, extra: Partial<Episode> = {}): Episode => ({
@@ -74,6 +74,12 @@ describe("the rule on the project map", () => {
     expect(pickEpisodes([en, he], [FIN], 35, "he").map((r) => r.id)).toEqual([he.id]);
     expect(pickEpisodes([en, he], [FIN], 35, "en").map((r) => r.id)).toEqual([en.id]);
     expect(pickEpisodes([en, he], [FIN], 35, "both").map((r) => r.id)).toEqual([he.id, en.id]);
+  });
+
+  it("change 4: played episodes go to the end, in the same order", () => {
+    const list = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }];
+    expect(playedLast(list, new Set([1, 3])).map((e) => e.id)).toEqual([2, 4, 1, 3]);
+    expect(playedLast(list, new Set()).map((e) => e.id)).toEqual([1, 2, 3, 4]);
   });
 
   it("returns nothing when no episode fits", () => {

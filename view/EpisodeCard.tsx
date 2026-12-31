@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { played as playedStore } from "@/controller/played";
 import type { Ranked } from "@/controller/rules";
 import { topicById } from "@/model/topics";
 import { PlayIcon } from "./icons";
@@ -9,7 +10,7 @@ import { PlaySheet } from "./PlaySheet";
 import { Screen } from "./parts";
 import { t } from "./strings";
 
-type Props = { ep: Ranked; index: number; total: number; drive: number; pills: ReactNode; onAnother: () => void };
+type Props = { ep: Ranked; index: number; total: number; drive: number; played: boolean; pills: ReactNode; onAnother: () => void };
 
 // The show's initials, for the placeholder when an episode has no picture: "Planet Money" -> "PM".
 export const initials = (show: string) =>
@@ -35,7 +36,7 @@ function Cover({ src, show }: { src: string; show: string }) {
 }
 
 // Screen 3 · Your episode (board Episode8)
-export function EpisodeCard({ ep, index, total, drive, pills, onAnother }: Props) {
+export function EpisodeCard({ ep, index, total, drive, played, pills, onAnother }: Props) {
   const [sheet, setSheet] = useState(false);
   const dir = ep.lang === "he" ? "rtl" : "ltr";
   const topic = topicById.get(ep.topic_id)?.name.toUpperCase() ?? "";
@@ -59,6 +60,7 @@ export function EpisodeCard({ ep, index, total, drive, pills, onAnother }: Props
         <div className="tags">
           <span>{topic}</span>
           <span className="lang">{t.episode.lang[ep.lang]}</span>
+          {played && <span className="lang played">{t.episode.played}</span>}
         </div>
         <h1 className={ep.title.length > 60 ? "ep-title long q-in" : "ep-title q-in"} dir={dir}>
           {ep.title}
@@ -85,7 +87,14 @@ export function EpisodeCard({ ep, index, total, drive, pills, onAnother }: Props
         </button>
       </div>
 
-      <PlaySheet open={sheet} title={ep.title} show={ep.show} url={ep.url} onClose={() => setSheet(false)} />
+      <PlaySheet
+        open={sheet}
+        title={ep.title}
+        show={ep.show}
+        url={ep.url}
+        onClose={() => setSheet(false)}
+        onPlayed={() => playedStore.mark(ep.id)}
+      />
     </Screen>
   );
 }

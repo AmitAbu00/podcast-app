@@ -57,6 +57,7 @@ export const t = {
     },
     another: "Another",
     play: "Play",
+    played: "PLAYED",
     art: (show: string) => `Cover of ${show}`,
   },
 

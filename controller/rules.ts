@@ -67,4 +67,9 @@ export function suggestTopics(
     .slice(0, max);
 }
 
+// Change 4: episodes already played move to the end of the list, in the same order among themselves.
+export function playedLast<T extends { id: number }>(ranked: readonly T[], played: ReadonlySet<number>): T[] {
+  return [...ranked.filter((ep) => !played.has(ep.id)), ...ranked.filter((ep) => played.has(ep.id))];
+}
+
 export const clampDrive = (m: number) => Math.max(MIN_DRIVE, Math.min(MAX_DRIVE, m));
